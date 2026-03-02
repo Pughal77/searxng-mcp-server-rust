@@ -1,0 +1,31 @@
+services:
+  searxng:
+    image: searxng/searxng:latest
+    container_name: searxng
+    volumes:
+      - ./searxng:/etc/searxng
+    ports:
+      - "8080:8080"
+    networks:
+      - mcp-network
+    restart: always
+
+  mcp-server:
+    build: .
+    container_name: mcp-server
+    environment:
+      - SEARXNG_URL=http://searxng:8080
+      - PORT=3000
+      - MCP_TRANSPORT=${MCP_TRANSPORT:-stdio}
+    ports:
+      - "3000:3000"
+    stdin_open: true
+    tty: true
+    networks:
+      - mcp-network
+    depends_on:
+      - searxng
+
+networks:
+  mcp-network:
+    driver: bridge

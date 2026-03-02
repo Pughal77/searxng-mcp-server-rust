@@ -1,6 +1,8 @@
 # SearXNG MCP Server (Rust)
 
-A high-performance Model Context Protocol (MCP) server implementation in Rust that provides search capabilities via [SearXNG](https://github.com/searxng/searxng).
+A high-performance Model Context Protocol (MCP) server that enables LLMs to leverage [SearXNG](https://github.com/searxng/searxng)—a privacy-respecting metasearch engine. By aggregating results from multiple engines while masking your digital fingerprint, this server provides superior search quality without compromising privacy.
+
+Built with **Rust** for maximum efficiency and future scalability, the project is designed with a minimal footprint, utilizing Distroless containers to keep the production image extremely small and secure.
 
 ## Key Features
 

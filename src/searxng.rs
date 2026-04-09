@@ -31,7 +31,8 @@ impl SearxClient {
     }
 
     pub async fn search(&self, query: &str, category: Option<&str>) -> Result<SearchResponse> {
-        let mut url = format!("{}/search?q={}&format=json", self.base_url, urlencoding::encode(query));
+        let qs = urlencoding::encode(query).replace("%20", "+");
+        let mut url = format!("{}/search?q={}&format=json", self.base_url, qs);
         
         if let Some(cat) = category {
             url.push_str(&format!("&categories={}", cat));

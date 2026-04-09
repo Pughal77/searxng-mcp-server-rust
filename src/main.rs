@@ -24,6 +24,8 @@ use tokio::io::{stdin, stdout};
 struct SearchArgs {
     /// The search query
     query: String,
+    /// Number of URLs to return (default: 5)
+    num_urls: Option<usize>,
     /// Optional search category (e.g., general, news, science)
     category: Option<String>,
 }
@@ -41,13 +43,15 @@ impl SearxngService {
 #[tool_router]
 impl SearxngService {
     #[tool]
-    /// Perform a search using SearXNG. Returns top 10 results with titles, URLs, and snippets.
+    /// Perform a search using SearXNG. Returns results with titles, URLs, and snippets.
+    /// Specify `num_urls` to control the number of results (default: 5).
     async fn searxng_search(&self, Parameters(args): Parameters<SearchArgs>) -> Result<CallToolResult, ErrorData> {
         let response = self.client.search(&args.query, args.category.as_deref()).await
             .map_err(|e| ErrorData::internal_error(format!("Search failed: {}", e), None))?;
         
+        let count = args.num_urls.unwrap_or(5);
         let mut output = format!("Search results for '{}':\n\n", response.query);
-        for (i, result) in response.results.iter().take(10).enumerate() {
+        for (i, result) in response.results.iter().take(count).enumerate() {
             output.push_str(&format!("{}. [{}]({})\n", i + 1, result.title, result.url));
             output.push_str(&format!("   {}\n\n", result.content));
         }

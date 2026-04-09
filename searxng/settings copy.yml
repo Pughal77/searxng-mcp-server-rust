@@ -5,7 +5,7 @@ use_default_settings: true
 server:
   port: 8080
   bind_address: "0.0.0.0"
-  secret_key: "searxng-mcp-server-rust-secret-key-12345" # Replace this in production
+  secret_key: "############" # Replace this in production
 
 search:
   formats:

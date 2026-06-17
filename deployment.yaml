@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: searxng-mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: searxng-mcp
+  template:
+    metadata:
+      labels:
+        app: searxng-mcp
+    spec:
+      containers:
+        - name: searxng-mcp
+          image: localhost/searxng-mcp:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 3000
+          env:
+            - name: SEARXNG_URL
+              value: "http://localhost:8080"
+            - name: PORT
+              value: "3000"
+            - name: MCP_TRANSPORT
+              value: "http"
+        - name: searxng
+          image: searxng/searxng:latest
+          imagePullPolicy: Always
+          volumeMounts:
+            - name: searxng-mcp-volume
+              mountPath: /etc/searxng
+          ports:
+            - containerPort: 8080
+      volumes:
+        - name: searxng-mcp-volume
+          configMap:
+            name: searxng-settings
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: searxng-mcp-service
+spec:
+  selector:
+    app: searxng-mcp
+  ports:
+    - protocol: TCP
+      port: 8081
+      targetPort: 3000
